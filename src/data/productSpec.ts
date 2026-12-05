@@ -42,7 +42,7 @@ export const PRODUCT_SPEC_SECTIONS: SpecSection[] = [
     content: `- Global Header (52px mobile / 60px desktop): Brand wordmark ("TechStart India"), concise single-line navigation, single Primary CTA ("Continue Learning").
 - Mobile Bottom Navigation (64px): 4–5 thumb-reachable tabs (Home, Learn, Practice, Build & Grow, Spec) keeping total sticky height < 15% of mobile viewport.
 - Home Screen:
-  * Top Strip: Language (EN/हिंदी) + Theme (Light/Dark) + Offline Saved count.
+  * Top Strip: Language (EN / Hinglish / ગુજરાતી) + Theme (Light/Dark) + Offline Saved count.
   * Hero Card: Welcome message + Today's Goal + Primary Resume button + Daily Streak & Level readout.
   * 4 Quick Action Buttons (min-height 48px, clear single-line labels).
   * 5 Progress Bars with tabular-nums percentages.

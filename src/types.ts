@@ -14,8 +14,8 @@ export interface BilingualText {
 
 export function pickText(text: BilingualText | undefined, lang: Language): string {
   if (!text) return '';
-  if (lang === 'gu') return text.gu ?? text.en;
-  return text[lang];
+  if (lang === 'gu') return text.gu || text.hi || text.en;
+  return text[lang] || text.en;
 }
 
 export interface QuizQuestion {

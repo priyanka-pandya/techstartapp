@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  HelpCircle,
   Home,
   KeyRound,
   Moon,
@@ -19,6 +20,8 @@ import {
 import { BuildAndGrow } from './components/BuildAndGrow';
 import { HomeDashboard } from './components/HomeDashboard';
 import { LearnHub } from './components/LearnHub';
+import { InstallButton } from './components/InstallButton';
+import { OnboardingGuide } from './components/OnboardingGuide';
 import { PracticeArena } from './components/PracticeArena';
 import { ProductSpecView } from './components/ProductSpecView';
 import { BADGES, SAMPLE_LEADERBOARD, getEarnedBadgeIds } from './data/projectsNewsCareer';
@@ -39,21 +42,52 @@ import {
 const STORAGE_KEY_PROGRESS = 'techstart_india_progress_v1';
 const STORAGE_KEY_LANG = 'techstart_india_lang_v1';
 const STORAGE_KEY_THEME = 'techstart_india_theme_v2';
+const STORAGE_KEY_TOUR = 'techstart_india_tour_v1';
+
+// Local calendar date (YYYY-MM-DD). toISOString() is UTC and would flip the
+// day at 5:30 AM in India, which breaks streaks.
+function localDateKey(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function yesterdayKey(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return localDateKey(d);
+}
+
+// Called whenever the learner does something real (lesson, challenge, bug, bonus XP).
+function bumpStreak(p: UserProgress): UserProgress {
+  const today = localDateKey();
+  if (p.lastActiveDate === today && p.streakDays > 0) return p;
+  const continues = p.lastActiveDate === yesterdayKey();
+  return { ...p, lastActiveDate: today, streakDays: continues ? p.streakDays + 1 : 1 };
+}
+
+// Called on app open: a missed day resets the visible streak to 0.
+function expireStreak(p: UserProgress): UserProgress {
+  if (p.streakDays === 0) return p;
+  if (p.lastActiveDate === localDateKey() || p.lastActiveDate === yesterdayKey()) return p;
+  return { ...p, streakDays: 0 };
+}
 
 const DEFAULT_PROGRESS: UserProgress = {
-  xp: 115,
-  streakDays: 3,
-  lastActiveDate: new Date().toISOString().slice(0, 10),
-  completedComputerIds: ['comp-what-is-computer', 'comp-types-of-pcs', 'comp-cpu'],
-  completedWindowsIds: ['excel-marks-sheet'],
-  completedPythonIds: ['py-1', 'py-4', 'py-6', 'py-8', 'py-11', 'py-14'],
+  xp: 0,
+  streakDays: 0,
+  lastActiveDate: '',
+  completedComputerIds: [],
+  completedWindowsIds: [],
+  completedPythonIds: [],
   completedLibraryIds: [],
   solvedChallengeIds: [],
   solvedBugIds: [],
-  downloadedLessonIds: ['comp-ram', 'py-15'],
+  downloadedLessonIds: [],
   completedChecklistIds: [],
   leaderboardOptIn: false,
-  displayName: 'Aarav_IN',
+  displayName: 'Learner',
 };
 
 function encodeProgressKey(progress: UserProgress): string {
@@ -132,12 +166,28 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
-      if (raw) return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
+      if (raw) return expireStreak({ ...DEFAULT_PROGRESS, ...JSON.parse(raw) });
     } catch {
       // Fallback to default
     }
     return DEFAULT_PROGRESS;
   });
+
+  const [showTour, setShowTour] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_TOUR) !== 'done';
+    } catch {
+      return false;
+    }
+  });
+  const closeTour = () => {
+    setShowTour(false);
+    try {
+      localStorage.setItem(STORAGE_KEY_TOUR, 'done');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [learnModule, setLearnModule] = useState<LearnModule>('computer');
@@ -168,6 +218,17 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
   }, [progress]);
 
+  // Re-check the streak when the app is reopened or the day changes while it stays open.
+  useEffect(() => {
+    const check = () => setProgress((prev) => expireStreak(prev));
+    document.addEventListener('visibilitychange', check);
+    const id = window.setInterval(check, 60 * 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      window.clearInterval(id);
+    };
+  }, []);
+
   const t = UI_TEXT[lang];
   const tr = (en: string, hi: string, gu: string) => (lang === 'gu' ? gu : lang === 'hi' ? hi : en);
 
@@ -196,8 +257,9 @@ export default function App() {
   const updateProgressAndCheckBadges = (updater: (prev: UserProgress) => UserProgress) => {
     setProgress((prev) => {
       const beforeBadges = new Set(getEarnedBadgeIds(prev));
-      const next = updater(prev);
-      if (next === prev) return prev;
+      const updated = updater(prev);
+      if (updated === prev) return prev;
+      const next = bumpStreak(updated);
       const afterBadges = getEarnedBadgeIds(next);
       const newlyEarnedId = afterBadges.find((id) => !beforeBadges.has(id));
       if (newlyEarnedId) {
@@ -394,6 +456,18 @@ export default function App() {
               <span className="tabular-nums">
                 {earnedBadges.length}/{BADGES.length}
               </span>
+            </button>
+
+            <InstallButton lang={lang} />
+
+            <button
+              type="button"
+              title="Guide"
+              aria-label="Open app guide"
+              onClick={() => setShowTour(true)}
+              className="inline-flex min-h-[36px] w-9 rounded-md border border-slate-200 dark:border-[#222925] bg-slate-50 dark:bg-[#121614] hover:border-emerald-500/60 dark:hover:border-[#00E58F]/60 text-emerald-700 dark:text-[#00F59B] items-center justify-center cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
             </button>
 
             <button
@@ -837,6 +911,10 @@ export default function App() {
       )}
 
       {/* Badge Unlocked Modal */}
+      {showTour && (
+        <OnboardingGuide lang={lang} onNavigate={(tab) => handleNavigate(tab)} onClose={closeTour} />
+      )}
+
       {unlockedBadgeModal && (
         <div
           role="dialog"

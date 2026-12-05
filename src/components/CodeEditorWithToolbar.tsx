@@ -68,18 +68,25 @@ export const CodeEditorWithToolbar: React.FC<CodeEditorWithToolbarProps> = ({
     }
   };
 
+  const toolbarHint =
+    lang === 'gu'
+      ? 'નીચેના symbols ટૅપ કરો અથવા Tab દબાવો'
+      : lang === 'hi'
+      ? 'Neeche diye symbols tap karo ya Tab dabao'
+      : 'Tap symbols below or use Tab';
+
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden shadow-sm">
+    <div className="rounded-xl border border-[#222925] bg-[#090C0B] overflow-hidden shadow-sm">
       {/* Editor Header */}
-      <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="px-3.5 py-2 bg-[#121614] border-b border-[#222925] flex items-center justify-between gap-2 text-xs text-[#8A968F]">
         <span className="font-mono truncate">
-          {filename} · {lang === 'en' ? 'Tap symbols below or use Tab' : 'Neeche diye symbols tap karein ya Tab dabaye'}
+          {filename} · {toolbarHint}
         </span>
         {onReset && (
           <button
             type="button"
             onClick={onReset}
-            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#171C19] hover:bg-[#1E2521] border border-[#2A332E] text-[#D5DDD8] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             {resetLabel}
@@ -91,7 +98,7 @@ export const CodeEditorWithToolbar: React.FC<CodeEditorWithToolbarProps> = ({
       <div
         role="toolbar"
         aria-label="Quick Python symbol buttons"
-        className="px-2.5 py-2 bg-slate-900/80 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto"
+        className="px-2.5 py-2 bg-[#0D100F] border-b border-[#222925] flex items-center gap-1.5 overflow-x-auto"
       >
         {QUICK_SYMBOLS.map((sym) => (
           <button
@@ -99,7 +106,7 @@ export const CodeEditorWithToolbar: React.FC<CodeEditorWithToolbarProps> = ({
             type="button"
             title={sym.title}
             onClick={() => insertAtCursor(sym.insert)}
-            className="min-h-[38px] min-w-[38px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-teal-700 active:bg-teal-600 text-slate-100 font-mono text-xs font-semibold border border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[38px] min-w-[38px] px-2.5 py-1 rounded-lg bg-[#151A17] hover:bg-[#00F59B] hover:text-[#05130D] active:bg-[#00E08C] text-[#E6ECE8] font-mono text-xs font-semibold border border-[#2A332E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {sym.label}
           </button>
@@ -118,7 +125,7 @@ export const CodeEditorWithToolbar: React.FC<CodeEditorWithToolbarProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        className="code-editor w-full p-4 bg-slate-950 text-slate-100 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"
+        className="code-editor w-full p-4 bg-[#090C0B] text-[#E6ECE8] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#00F59B] resize-y"
       />
     </div>
   );
@@ -141,10 +148,12 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
 
   if (trace.length === 0) {
     return (
-      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-        {lang === 'en'
-          ? 'No executable steps recorded. Add at least one statement to visualize memory.'
-          : 'Koi step record nahi hua. Memory dekhne ke liye kam se kam ek Python line likhein.'}
+      <div className="p-4 rounded-xl bg-[#121614] border border-[#222925] text-xs text-[#98A39D]">
+        {lang === 'gu'
+          ? 'કોઈ સ્ટેપ રેકોર્ડ થયું નથી. મેમરી જોવા માટે ઓછામાં ઓછી એક Python લાઇન ઉમેરો.'
+          : lang === 'hi'
+          ? 'Koi step record nahi hua. Memory dekhne ke liye kam se kam ek Python line likho.'
+          : 'No executable steps recorded. Add at least one statement to visualize memory.'}
       </div>
     );
   }
@@ -155,14 +164,14 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
   const varEntries = Object.entries(currentStep.variables);
 
   return (
-    <div className="rounded-xl border border-teal-500/40 bg-slate-950 text-slate-100 overflow-hidden">
-      <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-teal-400">
+    <div className="rounded-xl border border-[#00F59B]/40 bg-[#090C0B] text-[#E6ECE8] overflow-hidden">
+      <div className="px-4 py-2.5 bg-[#121614] border-b border-[#222925] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#00F59B]">
           <Cpu className="w-4 h-4" />
           <span>
-            {lang === 'en' ? 'Step-by-Step Memory Visualizer' : 'Step-by-Step Memory Visualizer'}
+            {lang === 'gu' ? 'Step-by-Step મેમરી વિઝ્યુલાઇઝર' : 'Step-by-Step Memory Visualizer'}
           </span>
-          <span className="font-mono text-slate-400 tabular-nums">
+          <span className="font-mono text-[#8A968F] tabular-nums">
             ({safeIdx + 1}/{trace.length})
           </span>
         </div>
@@ -172,41 +181,41 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
             type="button"
             disabled={safeIdx === 0}
             onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#171C19] hover:bg-[#1E2521] border border-[#2A332E] disabled:opacity-40 text-xs font-mono font-medium inline-flex items-center gap-1 cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
-            {lang === 'en' ? 'Prev' : 'Pichhla'}
+            {lang === 'gu' ? 'પાછળ' : lang === 'hi' ? 'Pichhla' : 'Prev'}
           </button>
           <button
             type="button"
             disabled={safeIdx >= trace.length - 1}
             onClick={() => setStepIndex((i) => Math.min(trace.length - 1, i + 1))}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#00F59B] hover:bg-[#00E08C] text-[#05130D] disabled:opacity-40 text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer"
           >
-            {lang === 'en' ? 'Next' : 'Agla'}
+            {lang === 'gu' ? 'આગળ' : lang === 'hi' ? 'Agla' : 'Next'}
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setStepIndex(0)}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#171C19] hover:bg-[#1E2521] border border-[#2A332E] text-xs font-mono text-[#D5DDD8] inline-flex items-center gap-1 cursor-pointer"
           >
             <Play className="w-3 h-3" />
-            {lang === 'en' ? 'Restart' : 'Start'}
+            {lang === 'gu' ? 'ફરીથી' : lang === 'hi' ? 'Start' : 'Restart'}
           </button>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
+              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#171C19] hover:bg-[#1E2521] border border-[#2A332E] text-xs font-mono text-[#D5DDD8] cursor-pointer"
             >
-              {lang === 'en' ? 'Hide' : 'Band'}
+              {lang === 'gu' ? 'બંધ' : lang === 'hi' ? 'Band' : 'Hide'}
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+      <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#222925]">
         {/* Highlighted Source Lines */}
         <div className="md:col-span-7 p-3 font-mono text-xs overflow-x-auto space-y-0.5">
           {codeLines.map((ln, idx) => {
@@ -216,10 +225,10 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
               <div
                 key={lineNum}
                 className={`px-2 py-1 rounded flex items-start gap-3 ${
-                  isActive ? 'bg-teal-900/60 text-teal-200 font-semibold' : 'text-slate-400'
+                  isActive ? 'bg-[#00F59B]/15 text-[#00F59B] font-semibold' : 'text-[#8A968F]'
                 }`}
               >
-                <span className="w-5 text-right select-none text-slate-500 tabular-nums shrink-0">
+                <span className="w-5 text-right select-none text-[#6F7A74] tabular-nums shrink-0">
                   {isActive ? '▶' : lineNum}
                 </span>
                 <span className="whitespace-pre">{ln || ' '}</span>
@@ -229,24 +238,32 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
         </div>
 
         {/* Variable Memory Boxes + Console */}
-        <div className="md:col-span-5 p-3.5 space-y-3 bg-slate-900/40">
+        <div className="md:col-span-5 p-3.5 space-y-3 bg-[#0D100F]">
           <div>
-            <div className="text-[11px] font-semibold text-amber-400 mb-2">
-              {lang === 'en' ? 'Memory (Variables Snapshot)' : 'Memory (Variables ka Live State)'}
+            <div className="text-[11px] font-mono font-semibold text-amber-400 mb-2">
+              {lang === 'gu'
+                ? 'મેમરી (Variables ની લાઇવ સ્થિતિ)'
+                : lang === 'hi'
+                ? 'Memory (Variables ka Live State)'
+                : 'Memory (Variables Snapshot)'}
             </div>
             {varEntries.length === 0 ? (
-              <div className="text-xs text-slate-400 font-mono">
-                {lang === 'en' ? '(No variables stored yet)' : '(Abhi koi variable store nahi hua)'}
+              <div className="text-xs text-[#6F7A74] font-mono">
+                {lang === 'gu'
+                  ? '(હજી કોઈ variable સ્ટોર થયો નથી)'
+                  : lang === 'hi'
+                  ? '(Abhi koi variable store nahi hua)'
+                  : '(No variables stored yet)'}
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {varEntries.map(([name, val]) => (
                   <div
                     key={name}
-                    className="p-2 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs"
+                    className="p-2 rounded-lg bg-[#121614] border border-[#222925] font-mono text-xs"
                   >
-                    <div className="text-[10px] text-slate-400 truncate">{name}</div>
-                    <div className="text-teal-300 font-semibold truncate" title={val}>
+                    <div className="text-[10px] text-[#8A968F] truncate">{name}</div>
+                    <div className="text-[#00F59B] font-semibold truncate" title={val}>
                       {val}
                     </div>
                   </div>
@@ -255,12 +272,17 @@ export const StepVisualizerPanel: React.FC<StepVisualizerPanelProps> = ({
             )}
           </div>
 
-          <div className="pt-2 border-t border-slate-800">
-            <div className="text-[11px] font-semibold text-slate-400 mb-1">
-              {lang === 'en' ? 'Output So Far' : 'Ab tak ka Output'}
+          <div className="pt-2 border-t border-[#222925]">
+            <div className="text-[11px] font-mono font-semibold text-[#8A968F] mb-1">
+              {lang === 'gu' ? 'અત્યાર સુધીનું Output' : lang === 'hi' ? 'Ab tak ka Output' : 'Output So Far'}
             </div>
-            <pre className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-400 whitespace-pre-wrap min-h-[40px]">
-              {currentStep.outputSoFar || (lang === 'en' ? '(nothing printed yet)' : '(abhi print nahi hua)')}
+            <pre className="p-2 rounded-lg bg-[#090C0B] border border-[#222925] text-xs font-mono text-[#00F59B] whitespace-pre-wrap min-h-[40px]">
+              {currentStep.outputSoFar ||
+                (lang === 'gu'
+                  ? '(હજી કંઈ print થયું નથી)'
+                  : lang === 'hi'
+                  ? '(abhi print nahi hua)'
+                  : '(nothing printed yet)')}
             </pre>
           </div>
         </div>
