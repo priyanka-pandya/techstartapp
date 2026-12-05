@@ -1,6 +1,6 @@
 // TechStart India service worker: makes the app installable and usable offline.
 // Bump CACHE_VERSION on every release so users get the new files.
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE = 'techstart-' + CACHE_VERSION;
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
